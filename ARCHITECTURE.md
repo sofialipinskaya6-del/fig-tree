@@ -1,4 +1,6 @@
-# ARCHITECTURE.md — Трекер жизненных решений
+# ARCHITECTURE.md — Fig tree (трекер жизненных решений)
+
+> Fig tree — копия «Трекера решений» с новым дизайном (15.12.2026). Устройство данных то же, ключи localStorage — с префиксом `fig:v1:` (у старого сайта `ldt:v1:`), чтобы сайты на одном адресе `*.github.io` не делили записи. Раздел про `ldt-backup-*` — история старого сайта.
 
 **Дата:** 22.11.2026, сверено с кодом повторно 23.11.2026 (итоговая сдача ИДЗ1; код с 22.11 не менялся). Описывает код в `src/`. Требования и тексты — [PRD.md](PRD.md), внешний вид — [DESIGN.md](DESIGN.md).
 
@@ -15,8 +17,8 @@
 | Адрес | Страница (`src/pages/`) | Доступ |
 |---|---|---|
 | `/login` | `LoginPage.jsx` — вход и регистрация | всем; вошедшего отправляет на `/` |
-| `/` | `TodayPage.jsx` — «Пора оценить» и «Все решения» | после входа |
-| `/calendar` | `CalendarPage.jsx` — сетка месяца с метками | после входа |
+| `/` | `TreePage.jsx` — фиговое дерево: вид «Все решения» (`/`) или «По категориям» (`/?view=categories`) | после входа |
+| `/calendar` | `TreePage.jsx` с `calendar` — вид «Календарь»: сетка месяца в кроне и события дня | после входа |
 | `/new` | `NewDecisionPage.jsx` — новое решение | после входа |
 | `/decision/:id` | `DecisionPage.jsx` — график, лента, «Когда оценивать» | после входа |
 | `/decision/:id/edit` | `EditDecisionPage.jsx` — правка капсулы (первые 24 ч) | после входа |
@@ -28,7 +30,7 @@
 ```
 pages/          экраны: читают данные через хуки, вызывают методы repo
   ↓
-components/     свои компоненты (DecisionForm, ScheduleManager, ScoreChart, ReviewCard, DateField, Mascot, MoodBlob…)
+components/     свои компоненты (DecisionForm, ScheduleManager, ScoreChart, ReviewCard, DateField, FigTreeSvg, Fig, FigStage, ForestBackground…)
 components/ui/  компоненты shadcn/ui
   ↓
 storage/hooks.js        useDecisionsRepo, useDecisions, useDecision
@@ -59,7 +61,10 @@ localStorage
 | `decisions.js` | поля капсулы `CAPSULE_FIELDS` / `CAPSULE_KEYS`, категории, шаблон дат, режимы и единицы повтора, `isValidRecurrence`, `addInterval`, `nextRecurringDate`, `reviewMode`, `canEdit` / `editDeadline` (24 ч), `pendingItems`, `dueItems`, `nextItem`, `sortedReviews`, `lastReview`, `alternativesList` |
 | `dates.js` | даты `YYYY-MM-DD` в локальном поясе: `todayISO`, `addDays`, `addMonths`, форматирование по-русски |
 | `rating.js` | `averageRating`, `formatAverage`, `ratingColors`, `ratingStyle` (CSS-переменные), `ratingMood` (лицо капли) |
-| `sorting.js` | сортировка «Все решения»: `SORT_MODES`, `sortDecisions`, `groupByCategory` |
+| `sorting.js` | порядок решений: `byDecidedDesc`, группы категорий `groupByCategory` |
+| `tree.js` | геометрия дерева (ветки, крона) и раскладка инжиров по видам: `layoutTree`, `TREE_VIEWS` |
+| `fig.js` | вид инжира: цвет по давности (`figColor`), размер по средней оценке (`figScale`) |
+| `random.js` | предсказуемые «случайные» числа для рисунков |
 | `utils.js` | `cn()` и общие классы интерфейса |
 
 ## 2. Хранение: ключи localStorage
@@ -68,13 +73,13 @@ localStorage
 
 | Ключ | Кто пишет | Что хранит |
 |---|---|---|
-| `ldt:v1:users` | `usersRepo.js` | список пользователей браузера |
-| `ldt:v1:session` | `usersRepo.js` | кто вошёл |
-| `ldt:v1:<userId>:decisions` | `decisionsRepo.js` | решения одного пользователя |
-| `ldt:v1:local:decisions` | приложение до появления входа, скрипты `demo-seed*.js` | резерв: записи до входа; приложение только читает его при первой регистрации |
+| `fig:v1:users` | `usersRepo.js` | список пользователей браузера |
+| `fig:v1:session` | `usersRepo.js` | кто вошёл |
+| `fig:v1:<userId>:decisions` | `decisionsRepo.js` | решения одного пользователя |
+| `fig:v1:local:decisions` | приложение до появления входа, скрипты `demo-seed*.js` | резерв: записи до входа; приложение только читает его при первой регистрации |
 | `ldt-backup-*` | вручную, из консоли | резервные копии; приложение их не читает и не пишет |
 
-### `ldt:v1:users`
+### `fig:v1:users`
 
 ```json
 {
@@ -96,13 +101,13 @@ localStorage
 }
 ```
 
-### `ldt:v1:session`
+### `fig:v1:session`
 
 ```json
 { "userId": "3f1c…-uuid", "createdAt": "2026-11-22T10:15:00.000Z" }
 ```
 
-### `ldt:v1:<userId>:decisions`
+### `fig:v1:<userId>:decisions`
 
 ```json
 {
@@ -145,7 +150,7 @@ localStorage
 }
 ```
 
-### `ldt:v1:local:decisions`
+### `fig:v1:local:decisions`
 
 Тот же формат, `userId` в записях — `"local"`:
 
@@ -153,11 +158,11 @@ localStorage
 { "schemaVersion": 1, "decisions": [ { "id": "…", "userId": "local", "title": "…", "…": "…" } ] }
 ```
 
-При первой регистрации в браузере (`ldt:v1:users` ещё пуст) `copyDecisionsToUser("local", <id>)` копирует эти решения в ключ нового пользователя и заменяет в копиях `userId`. Сам ключ `local` не меняется и не удаляется.
+При первой регистрации в браузере (`fig:v1:users` ещё пуст) `copyDecisionsToUser("local", <id>)` копирует эти решения в ключ нового пользователя и заменяет в копиях `userId`. Сам ключ `local` не меняется и не удаляется.
 
 ### `ldt-backup-*`
 
-Копии записей, сделанные вручную из консоли перед заливкой демо-решений 15.11.2026: `ldt-backup-before-demo-2026-11-15` и `ldt-backup-before-demo2-2026-11-15` (PRD, «Ход работы» от 15.11.2026). В них сохранены записи пользователя из `ldt:v1:local:decisions` в том же формате, что и сам ключ:
+Копии записей, сделанные вручную из консоли перед заливкой демо-решений 15.11.2026: `ldt-backup-before-demo-2026-11-15` и `ldt-backup-before-demo2-2026-11-15` (PRD, «Ход работы» от 15.11.2026). В них сохранены записи пользователя из `fig:v1:local:decisions` в том же формате, что и сам ключ:
 
 ```json
 { "schemaVersion": 1, "decisions": [ { "id": "…", "userId": "local", "title": "…", "…": "…" } ] }
@@ -169,7 +174,7 @@ localStorage
 
 Обозначения: **обяз.** — всегда есть в новых записях; *необяз.* — может отсутствовать или быть пустым; **совм.** — только для совместимости со старыми записями (новые записи это поле не получают; интерфейс не показывает или показывает как есть).
 
-### User — элемент `ldt:v1:users.users[]`
+### User — элемент `fig:v1:users.users[]`
 
 | Поле | Тип | | Описание |
 |---|---|---|---|
@@ -182,7 +187,7 @@ localStorage
 
 В интерфейс (`AuthContext.user`) попадают только `id`, `name`, `email`.
 
-### Session — `ldt:v1:session`
+### Session — `fig:v1:session`
 
 | Поле | Тип | | Описание |
 |---|---|---|---|
@@ -256,13 +261,14 @@ localStorage
 | Средняя оценка | `averageRating` (`rating.js`) | среднее всех `score` и `impact` из всех оценок; без оценок — `null`; показ — «7,5» |
 | Цвет по средней | `ratingColors`, `ratingStyle` (`rating.js`) | плавно розовый (1) → жёлтый (5,5) → зелёный (10); переменные `--rating-bg`, `--rating-fg`, `--rating-blob` |
 | Лицо капли | `ratingMood` (`rating.js`) | без оценок — `sleepy`, < 4 — `sad`, < 7 — `neutral`, иначе `happy` |
-| «Пора оценить» | `dueItems` (`decisions.js`), `TodayPage.jsx` | незакрытые даты с `dueDate <= сегодня`; решение показано один раз с самой ранней датой и «ещё N в очереди» |
+| «Пора оценить» | `dueItems` (`decisions.js`), `TreePage.jsx` | незакрытые даты с `dueDate <= сегодня`; инжир трясётся, под ним табличка «Пора оценить» (ведёт на самую раннюю дату), в подсказке — «ещё N в очереди» |
 | Метка срока | `DueLabel.jsx` | «сегодня», «просрочено N дн», «через N дн» |
 | Следующая оценка | `nextItem` (`decisions.js`) | самая ранняя незакрытая дата |
 | Последняя оценка | `lastReview` (`decisions.js`) | `score` оценки с самым поздним `createdAt` |
-| Метки календаря | `collectEvents` (`CalendarPage.jsx`) | ● — `decidedAt`; для каждой даты расписания: ✓ — есть `reviewId`, ! — `dueDate < сегодня`, ○ — иначе |
+| Метки календаря | `collectEvents` (`TreePage.jsx`) | маленький инжир — `decidedAt`; для каждой даты расписания: ✓ — есть `reviewId`, ! — `dueDate < сегодня`, ○ — иначе |
 | Точки графика | `ScoreChart.jsx` | стартовая ○ — `confidence` на `decidedAt`, дальше ● — `score` каждой оценки по дате `createdAt`; равный шаг |
-| Сортировка | `sorting.js` | по `decidedAt`, по средней оценке (без оценок — в конце), папки по `category` |
+| Вид дерева | `tree.js` | «Все решения» — в кроне, новые ближе к центру; «По категориям» — категория на своей ветке (до 12 инжиров), подпись «Категория · N»; «Календарь» — без инжиров |
+| Цвет и размер инжира | `fig.js` | цвет — дни с `decidedAt`: 0 — зелёный, 180 — фиолетовый, 365 и больше — тёмно-фиолетовый; размер — средняя оценка: 1 → 0,8, 10 → 1,5, без оценок 0,7 |
 
 ## 4. Связи
 
@@ -339,13 +345,13 @@ sequenceDiagram
     U->>P: email и пароль, «Войти»
     P->>A: login()
     A->>UR: login({ email, password })
-    UR->>LS: читает ldt:v1:users, сверяет PBKDF2 с солью
-    UR->>LS: пишет ldt:v1:session
+    UR->>LS: читает fig:v1:users, сверяет PBKDF2 с солью
+    UR->>LS: пишет fig:v1:session
     UR-->>A: { id, name, email }
     A-->>P: user задан, возврат на /new
     U->>P: заполняет капсулу и «Когда оценивать», «Сохранить решение»
     P->>DR: create(капсула, schedule, recurrence)
-    DR->>LS: пишет ldt:v1:userId:decisions
+    DR->>LS: пишет fig:v1:userId:decisions
     DR-->>P: решение с id
     P-->>U: /decision/id
     U->>P: «Оценить» (из «Пора оценить» или «Оценить сейчас»)
@@ -370,7 +376,7 @@ stateDiagram-v2
     state "Экран /login: регистрация" as RegisterMode
     state "Вошёл" as LoggedIn
 
-    [*] --> LoggedIn : есть ldt v1 session и пользователь найден
+    [*] --> LoggedIn : есть fig v1 session и пользователь найден
     [*] --> LoggedOut : сессии нет или пользователь не найден
     LoggedOut --> LoginMode : любой адрес ведёт на /login
     LoginMode --> RegisterMode : переключатель «Регистрация»
@@ -383,7 +389,7 @@ stateDiagram-v2
     LoggedIn --> LoggedOut : «Выйти», сессия удалена
 ```
 
-После входа открывается исходный адрес (`state.from`) или «Сегодня». После «Выйти» — /login без исходного адреса, следующий вход ведёт на «Сегодня».
+После входа открывается исходный адрес (`state.from`) или дерево (`/`). После «Выйти» — /login без исходного адреса, следующий вход ведёт на дерево.
 
 ## 7. Ограничения хранения
 
