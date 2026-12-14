@@ -14,8 +14,8 @@ export function testAccount(label) {
   }
 }
 
-/** Регистрация на экране входа; после неё ждём заголовок открывшейся страницы (по умолчанию «Сегодня»). */
-export async function register(page, account, { expectHeading = 'Сегодня' } = {}) {
+/** Регистрация на экране входа; после неё ждём заголовок открывшейся страницы (по умолчанию дерево). */
+export async function register(page, account, { expectHeading = 'Дерево решений' } = {}) {
   await page.getByRole('radio', { name: 'Регистрация' }).click()
   await page.getByLabel('Имя').fill(account.name)
   await page.getByLabel('Email').fill(account.email)

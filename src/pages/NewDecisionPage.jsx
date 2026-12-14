@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import DecisionForm from '../components/DecisionForm.jsx'
+import FigStage from '../components/FigStage.jsx'
 import { useDecisionsRepo } from '../storage/hooks.js'
 
 export default function NewDecisionPage() {
@@ -12,7 +13,7 @@ export default function NewDecisionPage() {
   }
 
   return (
-    <>
+    <FigStage>
       <div className="page-head">
         <h1>Новое решение</h1>
       </div>
@@ -21,6 +22,6 @@ export default function NewDecisionPage() {
         чтобы будущие оценки сравнивались с тем, что вы думали на самом деле.
       </p>
       <DecisionForm withSchedule submitLabel="Сохранить решение" onSubmit={handleSubmit} onCancel={() => navigate(-1)} />
-    </>
+    </FigStage>
   )
 }

@@ -2,6 +2,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import DecisionForm from '../components/DecisionForm.jsx'
+import FigStage from '../components/FigStage.jsx'
 import { formatDateTime } from '../lib/dates.js'
 import { CAPSULE_KEYS, alternativesList, canEdit, editDeadline } from '../lib/decisions.js'
 import { useDecision } from '../storage/hooks.js'
@@ -17,6 +18,7 @@ export default function EditDecisionPage() {
 
   if (!canEdit(decision)) {
     return (
+      <FigStage decision={decision}>
       <Card asChild>
         <section>
           <h1>Запись запечатана</h1>
@@ -29,6 +31,7 @@ export default function EditDecisionPage() {
           </Button>
         </section>
       </Card>
+      </FigStage>
     )
   }
 
@@ -43,7 +46,7 @@ export default function EditDecisionPage() {
   }
 
   return (
-    <>
+    <FigStage decision={decision}>
       <div className="page-head">
         <h1>Редактирование</h1>
       </div>
@@ -54,6 +57,6 @@ export default function EditDecisionPage() {
         onSubmit={handleSubmit}
         onCancel={() => navigate(`/decision/${id}`)}
       />
-    </>
+    </FigStage>
   )
 }

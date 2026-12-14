@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label'
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group'
 import { Textarea } from '@/components/ui/textarea'
 import CapsuleView from '../components/CapsuleView.jsx'
+import FigStage from '../components/FigStage.jsx'
 import ReviewCard from '../components/ReviewCard.jsx'
 import ScoreInput from '../components/ScoreInput.jsx'
 import { YES_NO, alternativesList, sortedReviews } from '../lib/decisions.js'
@@ -102,7 +103,7 @@ export default function ReviewPage() {
   }
 
   return (
-    <>
+    <FigStage decision={decision}>
       <div className="page-head">
         <h1>{decision.title}</h1>
       </div>
@@ -212,10 +213,10 @@ export default function ReviewPage() {
         </Card>
 
         <aside className="timeline">
-          <CapsuleView decision={decision} />
+          <CapsuleView decision={decision} hideAlternatives />
           {reviews.map((r) => <ReviewCard key={r.id} review={r} decision={decision} />)}
         </aside>
       </div>
-    </>
+    </FigStage>
   )
 }

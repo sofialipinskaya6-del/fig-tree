@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 import { Slot } from "radix-ui"
 
 // В проекте: вид по DESIGN.md — все кнопки-таблетки (rounded-full), полужирный текст;
-// default: розовая заливка с тёмным текстом, наведение primary-hover (#FF6F85);
+// default: заливка primary (Fig tree — фиолетовый инжир) с кремовым текстом, наведение --app-accent-hover;
 // outline (вторичная кнопка): без рамки, вид задают переменные --app-btn2-* из index.css —
 // на фоне страницы белая с лёгкой тенью, внутри карточек и диалога серая (surface-muted) без тени.
 const buttonVariants = cva(

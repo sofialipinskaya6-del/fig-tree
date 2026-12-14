@@ -4,8 +4,8 @@
 import { copyDecisionsToUser } from './decisionsRepo.js'
 
 const SCHEMA_VERSION = 1
-const USERS_KEY = 'ldt:v1:users'
-const SESSION_KEY = 'ldt:v1:session'
+const USERS_KEY = 'fig:v1:users'
+const SESSION_KEY = 'fig:v1:session'
 /** Пользователь до появления входа: его записи копируются первому зарегистрированному аккаунту. */
 export const LEGACY_USER_ID = 'local'
 

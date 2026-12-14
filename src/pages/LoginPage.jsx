@@ -5,6 +5,7 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
+import FigTreeSvg from '../components/FigTreeSvg.jsx'
 import { SEGMENT, SEGMENTS } from '@/lib/utils'
 import { useAuth } from '../auth/AuthContext.jsx'
 import { AuthError, EMAIL_PATTERN, MIN_PASSWORD_LENGTH } from '../storage/usersRepo.js'
@@ -103,9 +104,12 @@ export default function LoginPage() {
 
   return (
     <div className="auth-page">
+      <div className="auth-tree" aria-hidden="true">
+        <FigTreeSvg />
+      </div>
       <Card asChild className="auth-card">
         <form onSubmit={handleSubmit} noValidate>
-          <h1 className="auth-title">Трекер решений</h1>
+          <h1 className="auth-title">Fig tree</h1>
           <p className="hint auth-lead">
             {isRegister
               ? 'Создайте аккаунт — ваши решения будут видны только вам.'

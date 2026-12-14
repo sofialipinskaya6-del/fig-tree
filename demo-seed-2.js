@@ -1,7 +1,7 @@
 // Ещё два демо-решения с очень низкой средней оценкой (красные карточки).
 // Только дописывает решения с id demo-*; повторный запуск дублей не создаёт.
 (() => {
-  const K = 'ldt:v1:local:decisions'
+  const K = 'fig:v1:local:decisions'
   const at = (d, t = '20:00') => new Date(`${d}T${t}:00`).toISOString()
   const r = (id, date, time, item, result, desiredResultMet, fearsMet, wouldDecideAgain, preferredAlternative, score, impact) => ({
     id, createdAt: at(date, time), scheduleItemId: item, result, desiredResultMet, fearsMet, wouldDecideAgain,

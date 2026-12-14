@@ -1,5 +1,5 @@
 (() => {
-  const K = 'ldt:v1:local:decisions'
+  const K = 'fig:v1:local:decisions'
   const at = (d, t = '19:30') => new Date(`${d}T${t}:00`).toISOString()
   // r(id, date, time, scheduleItemId, result, desired, fears, again, alt, score, impact)
   const r = (id, date, time, item, result, desiredResultMet, fearsMet, wouldDecideAgain, preferredAlternative, score, impact) => ({

@@ -2,8 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RequireAuth from './auth/RequireAuth.jsx'
 import LoginPage from './pages/LoginPage.jsx'
-import TodayPage from './pages/TodayPage.jsx'
-import CalendarPage from './pages/CalendarPage.jsx'
+import TreePage from './pages/TreePage.jsx'
 import NewDecisionPage from './pages/NewDecisionPage.jsx'
 import DecisionPage from './pages/DecisionPage.jsx'
 import EditDecisionPage from './pages/EditDecisionPage.jsx'
@@ -17,8 +16,9 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         {/* Всё остальное, включая «Не найдено», — только после входа. */}
         <Route element={<RequireAuth />}>
-          <Route index element={<TodayPage />} />
-          <Route path="calendar" element={<CalendarPage />} />
+          <Route index element={<TreePage />} />
+          {/* Календарь — третий вид дерева. */}
+          <Route path="calendar" element={<TreePage calendar />} />
           <Route path="new" element={<NewDecisionPage />} />
           <Route path="decision/:id" element={<DecisionPage />} />
           <Route path="decision/:id/edit" element={<EditDecisionPage />} />

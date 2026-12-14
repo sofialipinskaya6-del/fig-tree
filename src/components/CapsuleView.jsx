@@ -6,7 +6,8 @@ import { CAPSULE_FIELDS, alternativesList } from '../lib/decisions.js'
 
 const HIDDEN = new Set(['title'])
 
-export default function CapsuleView({ decision }) {
+/** hideAlternatives — альтернативы уже лежат инжирами на земле слева (FigStage), текстом не дублируем. */
+export default function CapsuleView({ decision, hideAlternatives = false }) {
   return (
     <Card asChild>
       <article>
@@ -18,6 +19,7 @@ export default function CapsuleView({ decision }) {
           {CAPSULE_FIELDS.filter((f) => !HIDDEN.has(f.key)).map((field) => {
             let value = decision[field.key]
             if (field.type === 'list') {
+              if (hideAlternatives) return null
               const items = alternativesList(value)
               if (items.length === 0) return null
               value = (

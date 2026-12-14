@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { CheckIcon } from "lucide-react"
 import { Checkbox as CheckboxPrimitive } from "radix-ui"
 
-// В проекте: рамка on-surface-muted (#5F5F5F) вместо светлой --input; отмеченный — акцент #B0234A с белой галочкой.
+// В проекте: рамка on-surface-muted (#5F5F5F) вместо светлой --input; отмеченный — акцент (--app-accent) с белой галочкой.
 function Checkbox({
   className,
   ...props

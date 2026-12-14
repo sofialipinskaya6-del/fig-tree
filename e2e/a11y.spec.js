@@ -12,13 +12,13 @@ async function expectNoSeriousViolations(page, screen) {
   expect(serious, `нарушения доступности на экране «${screen}»`).toEqual([])
 }
 
-test('доступность: вход, «Сегодня», новое решение, страница решения, календарь', async ({ page }) => {
+test('доступность: вход, дерево, новое решение, страница решения, оценка, календарь', async ({ page }) => {
   await page.goto('./')
   await expect(page.getByRole('button', { name: 'Войти' })).toBeVisible()
   await expectNoSeriousViolations(page, 'Вход')
 
   await register(page, testAccount('A11y'))
-  await expectNoSeriousViolations(page, 'Сегодня (пусто)')
+  await expectNoSeriousViolations(page, 'Дерево (пусто)')
 
   await page.getByRole('link', { name: '+ Новое решение' }).click()
   await expect(page.getByRole('heading', { name: 'Новое решение' })).toBeVisible()
@@ -32,6 +32,12 @@ test('доступность: вход, «Сегодня», новое реше�
   await expect(page.getByRole('button', { name: 'Сохранить оценку' })).toBeVisible()
   await expectNoSeriousViolations(page, 'Оценка')
 
-  await page.getByRole('link', { name: 'Календарь' }).click()
+  await page.getByRole('link', { name: '← К дереву' }).click()
+  await expect(page.getByRole('heading', { name: 'Дерево решений' })).toBeVisible()
+  await expectNoSeriousViolations(page, 'Дерево (все решения)')
+  await page.getByRole('radio', { name: 'По категориям' }).click()
+  await expectNoSeriousViolations(page, 'Дерево (по категориям)')
+  await page.getByRole('radio', { name: 'Календарь' }).click()
+  await expect(page.getByRole('region', { name: 'Календарь месяца' })).toBeVisible()
   await expectNoSeriousViolations(page, 'Календарь')
 })

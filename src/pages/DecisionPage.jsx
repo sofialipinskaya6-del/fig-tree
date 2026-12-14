@@ -2,13 +2,15 @@ import { Link, useParams } from 'react-router-dom'
 import { Alert } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import CapsuleView from '../components/CapsuleView.jsx'
-import MoodBlob from '../components/MoodBlob.jsx'
+import { FigIcon } from '../components/Fig.jsx'
+import FigStage from '../components/FigStage.jsx'
 import DueLabel from '../components/DueLabel.jsx'
 import ReviewCard from '../components/ReviewCard.jsx'
 import ScheduleManager from '../components/ScheduleManager.jsx'
 import ScoreChart from '../components/ScoreChart.jsx'
 import { formatDate, formatDateTime } from '../lib/dates.js'
 import { canEdit, dueItems, editDeadline, sortedReviews } from '../lib/decisions.js'
+import { figLook, figStyle } from '../lib/fig.js'
 import { averageRating, formatAverage, ratingStyle } from '../lib/rating.js'
 import { useDecision } from '../storage/hooks.js'
 import NotFoundPage from './NotFoundPage.jsx'
@@ -26,7 +28,7 @@ export default function DecisionPage() {
   const avg = averageRating(decision)
 
   return (
-    <>
+    <FigStage decision={decision}>
       <div className="page-head">
         <div>
           <h1>{decision.title}</h1>
@@ -34,9 +36,9 @@ export default function DecisionPage() {
             {decision.category || 'Без категории'} · решено {formatDate(decision.decidedAt)}
           </div>
           {avg !== null && (
-            // Средняя оценка крупно, с каплей-настроением (DESIGN.md: rating-block).
-            <div className="rating-block" style={ratingStyle(decision)}>
-              <MoodBlob value={avg} size={52} />
+            // Средняя оценка крупно, с инжиром: его размер — удачность (DESIGN.md: rating-block).
+            <div className="rating-block" style={{ ...ratingStyle(decision), ...figStyle(figLook(decision)) }}>
+              <FigIcon className="rating-block-fig" />
               <div>
                 <div className="rating-block-label">Средняя оценка</div>
                 <div className="rating-block-value">
@@ -77,7 +79,7 @@ export default function DecisionPage() {
       <section className="section">
         <h2>История</h2>
         <div className="timeline">
-          <CapsuleView decision={decision} />
+          <CapsuleView decision={decision} hideAlternatives />
           {reviews.length === 0 && <p className="muted">Оценок пока нет.</p>}
           {reviews.map((r) => (
             <ReviewCard key={r.id} review={r} decision={decision} />
@@ -90,6 +92,6 @@ export default function DecisionPage() {
         onSave={async (pending) => setDecision(await repo.updateSchedule(id, pending))}
         onSetMode={async (mode, recurrence) => setDecision(await repo.setReviewMode(id, mode, recurrence))}
       />
-    </>
+    </FigStage>
   )
 }

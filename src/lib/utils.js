@@ -8,7 +8,7 @@ export function cn(...inputs) {
 
 /**
  * Клетка шкалы 1–10 (ToggleGroupItem) по DESIGN.md (score-cell): круглая, серая заливка без рамки и тени,
- * при наведении темнее; выбранная — розовая с тёмным числом и обводкой акцентом.
+ * при наведении темнее; выбранная — заливка primary (фиолетовая) со светлым числом и обводкой акцентом.
  */
 export const SCORE_CELL =
   'rounded-full border-transparent bg-[var(--app-surface-muted)] font-semibold shadow-none hover:bg-[var(--app-border)] hover:text-foreground ' +

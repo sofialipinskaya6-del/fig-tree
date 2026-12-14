@@ -10,7 +10,7 @@ import {
 } from '../lib/decisions.js'
 
 const SCHEMA_VERSION = 1
-const storageKey = (userId) => `ldt:v1:${userId}:decisions`
+const storageKey = (userId) => `fig:v1:${userId}:decisions`
 
 const newId = () =>
   globalThis.crypto?.randomUUID?.() ??

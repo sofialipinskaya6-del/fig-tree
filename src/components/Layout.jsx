@@ -1,34 +1,29 @@
-import { Link, NavLink, Outlet } from 'react-router-dom'
+import { Link, Outlet } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { useAuth } from '../auth/AuthContext.jsx'
-import Mascot from './Mascot.jsx'
+import ForestBackground from './ForestBackground.jsx'
 
+/**
+ * Каркас (DESIGN.md: Layout): лес на заднем плане, «Fig tree» в левом верхнем углу,
+ * имя пользователя и «Выйти» в правом нижнем. Остальное раскладывает сама страница.
+ */
 export default function Layout() {
   const { user, logout } = useAuth()
   return (
     <>
-      <header className="header">
-        <div className="header-inner">
-          <Link to="/" className="logo">Трекер решений</Link>
-          {/* Без входа (экран /login) — только название. */}
-          {user && (
-            <div className="header-right">
-              <nav className="tabs">
-                <NavLink to="/" end className="tab">Сегодня</NavLink>
-                <NavLink to="/calendar" className="tab">Календарь</NavLink>
-              </nav>
-              <div className="header-user">
-                <span className="header-user-name" title={user.email}>{user.name}</span>
-                <Button type="button" variant="outline" size="sm" onClick={logout}>Выйти</Button>
-              </div>
-            </div>
-          )}
-        </div>
-      </header>
-      <main className="app-container main">
+      <ForestBackground />
+      {user && (
+        <Link to="/" className="logo">Fig tree</Link>
+      )}
+      <main className="main">
         <Outlet />
       </main>
-      <Mascot />
+      {user && (
+        <div className="user-corner">
+          <span className="user-corner-name" title={user.email}>{user.name}</span>
+          <Button type="button" variant="outline" size="sm" onClick={logout}>Выйти</Button>
+        </div>
+      )}
     </>
   )
 }

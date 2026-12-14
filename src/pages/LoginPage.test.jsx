@@ -16,7 +16,7 @@ describe('LoginPage', () => {
     expect(screen.getByText('Неверный формат email')).toBeInTheDocument()
     expect(screen.getByText('Пароль должен быть не короче 6 символов')).toBeInTheDocument()
     expect(screen.getByText('Пароли не совпадают')).toBeInTheDocument()
-    expect(localStorage.getItem('ldt:v1:users')).toBeNull()
+    expect(localStorage.getItem('fig:v1:users')).toBeNull()
   })
 
   it('вход в несуществующий аккаунт — общая ошибка, пользователь остаётся на экране входа', async () => {
@@ -27,6 +27,6 @@ describe('LoginPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Неверный email или пароль')
     expect(screen.getByRole('button', { name: 'Войти' })).toBeEnabled()
-    expect(localStorage.getItem('ldt:v1:session')).toBeNull()
+    expect(localStorage.getItem('fig:v1:session')).toBeNull()
   })
 })

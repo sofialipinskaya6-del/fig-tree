@@ -128,16 +128,16 @@ describe('decisionsRepo: изоляция пользователей и повр
 
   it('испорченный JSON в хранилище не роняет приложение — список пуст', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    localStorage.setItem('ldt:v1:user-a:decisions', '{не json')
+    localStorage.setItem('fig:v1:user-a:decisions', '{не json')
     expect(await createDecisionsRepo('user-a').list()).toEqual([])
   })
 
   it('перенос записей «local» первому аккаунту меняет владельца и не трогает исходный ключ', async () => {
     await createDecisionsRepo('local').create({ ...capsule, schedule: [] })
-    const before = localStorage.getItem('ldt:v1:local:decisions')
+    const before = localStorage.getItem('fig:v1:local:decisions')
     expect(copyDecisionsToUser('local', 'user-a')).toBe(1)
     const [copied] = await createDecisionsRepo('user-a').list()
     expect(copied.userId).toBe('user-a')
-    expect(localStorage.getItem('ldt:v1:local:decisions')).toBe(before)
+    expect(localStorage.getItem('fig:v1:local:decisions')).toBe(before)
   })
 })

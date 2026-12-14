@@ -15,7 +15,7 @@ test('сайт открывается: без входа — экран вход
   })
 
   await page.goto('./calendar')
-  await expect(page.getByRole('heading', { name: 'Трекер решений' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Fig tree' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Войти' })).toBeVisible()
   await expect(page.getByText('Не используйте настоящий пароль')).toBeVisible()
   expect(errors, 'ошибки в консоли (в том числе нарушения CSP)').toEqual([])
@@ -50,8 +50,9 @@ test('основной сценарий: регистрация → решени
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await expect(page.locator('.rating-block-value')).toContainText('8,0')
 
-  await page.getByRole('link', { name: 'Сегодня', exact: true }).click()
-  await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible()
+  // На дереве — инжир этого решения: средняя оценка 8,0.
+  await page.getByRole('link', { name: '← К дереву' }).click()
+  await expect(page.getByRole('link', { name: new RegExp(`^${title}\\..*средняя оценка 8,0`) })).toBeVisible()
 })
 
 test('второй аккаунт не видит записи первого, даже по прямой ссылке', async ({ page }) => {
@@ -71,7 +72,7 @@ test('второй аккаунт не видит записи первого, �
   // После входа приложение возвращает на запрошенную ссылку — для чужого решения это «Не найдено».
   await register(page, testAccount('Боря'), { expectHeading: 'Не найдено' })
   await expect(page.getByText(title)).toHaveCount(0)
-  await page.getByRole('link', { name: 'Сегодня', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Сегодня' })).toBeVisible()
+  await page.getByRole('link', { name: 'К дереву' }).click()
+  await expect(page.getByRole('heading', { name: 'Дерево решений' })).toBeVisible()
   await expect(page.getByText(title)).toHaveCount(0)
 })
