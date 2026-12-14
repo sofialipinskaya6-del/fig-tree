@@ -7,7 +7,7 @@ import { Card } from '@/components/ui/card'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { SEGMENT, SEGMENTS } from '@/lib/utils'
 import { FigIcon } from '../components/Fig.jsx'
-import FigTreeSvg from '../components/FigTreeSvg.jsx'
+import FigTree3D from '../components/FigTree3D.jsx'
 import RatingLabel from '../components/RatingLabel.jsx'
 import { formatDate, formatMonth, toISODate, todayISO } from '../lib/dates.js'
 import { dueItems, nextItem } from '../lib/decisions.js'
@@ -266,7 +266,7 @@ export default function TreePage({ calendar = false }) {
         className={`tree-box${zoom ? ' is-zooming' : ''}`}
         style={zoom ? { transformOrigin: `${pctX(zoom.x)} ${pctY(zoom.y)}` } : undefined}
       >
-        <FigTreeSvg view={view} activeBranches={labels.map((l) => l.branch)} />
+        <FigTree3D view={view} activeBranches={labels.map((l) => l.branch)} />
 
         {labels.map((l) => (
           <span

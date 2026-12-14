@@ -25,6 +25,9 @@ test('основной сценарий: регистрация → решени
   const title = `ТЕСТ smoke ${Date.now()}`
   await page.goto('./')
   await register(page, testAccount('Smoke'))
+  // Ретро-3D: лес и дерево нарисованы WebGL-сценами (three.js подгружается отдельным файлом).
+  await expect(page.locator('.forest-canvas')).toHaveAttribute('data-ready', 'true')
+  await expect(page.locator('.tree-canvas')).toHaveAttribute('data-ready', 'true')
   await createDecision(page, title)
   const decisionUrl = page.url()
 

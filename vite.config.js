@@ -49,6 +49,11 @@ export default defineConfig({
     // «@/…» → src/… — так импортируют друг друга компоненты shadcn/ui.
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  build: {
+    // Шрифты не встраиваем в CSS как data: — CSP разрешает шрифты только с самого сайта (font-src 'self').
+    // Маленькие файлы пиксельного шрифта (< 4 КБ) Vite иначе встроил бы.
+    assetsInlineLimit: (file) => (/\.(woff2?|ttf|otf)$/.test(file) ? false : undefined),
+  },
   // Юнит- и компонентные тесты (Vitest). Smoke-тесты Playwright лежат в e2e/ и сюда не входят.
   test: {
     environment: 'jsdom',

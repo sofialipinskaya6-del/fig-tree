@@ -4,9 +4,10 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './auth/AuthContext.jsx'
 import App from './App.jsx'
 // Шрифты (DESIGN.md: typography) — локальные файлы из npm, без внешних сервисов:
-// Nunito — текст, Lora — название «Fig tree» и заголовки.
+// Nunito — текст, Pixelify Sans (пиксельный, с кириллицей) — название «Fig tree», заголовки, таблички.
 import '@fontsource-variable/nunito'
-import '@fontsource-variable/lora'
+import '@fontsource/pixelify-sans/400.css'
+import '@fontsource/pixelify-sans/600.css'
 import './index.css'
 
 createRoot(document.getElementById('root')).render(
