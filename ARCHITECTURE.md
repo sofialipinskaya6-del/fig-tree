@@ -30,7 +30,9 @@
 ```
 pages/          экраны: читают данные через хуки, вызывают методы repo
   ↓
-components/     свои компоненты (DecisionForm, ScheduleManager, ScoreChart, ReviewCard, DateField, FigTreeSvg, Fig, FigStage, ForestBackground…)
+components/     свои компоненты (DecisionForm, ScheduleManager, ScoreChart, ReviewCard, DateField, FigTree3D, FigTreeSvg, Fig, FigStage, ForestBackground…)
+scene/          3D-сцены three.js (ретро-3D): forestScene.js — лес на закате, figTreeScene.js — фиговое дерево,
+                lowpoly.js — общие приёмы (пиксельный рендерер, цвета граней), webgl.js — проверка WebGL; грузятся отдельным файлом
 components/ui/  компоненты shadcn/ui
   ↓
 storage/hooks.js        useDecisionsRepo, useDecisions, useDecision
@@ -65,6 +67,7 @@ localStorage
 | `tree.js` | геометрия дерева (ветки, крона) и раскладка инжиров по видам: `layoutTree`, `TREE_VIEWS` |
 | `fig.js` | вид инжира: цвет по давности (`figColor`), размер по средней оценке (`figScale`) |
 | `random.js` | предсказуемые «случайные» числа для рисунков |
+| `treeArt.js` | расположение кроны, листьев и веточек — общее для 3D-дерева и запасного SVG |
 | `utils.js` | `cn()` и общие классы интерфейса |
 
 ## 2. Хранение: ключи localStorage
